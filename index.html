@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora do Vermelho ao Zero</title>
+  <meta name="description" content="Calculadora gratuita de dívidas: veja em quanto tempo você sai do vermelho e quanto está pagando só de juros.">
+  <meta name="theme-color" content="#0E2A20">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Ferramenta gratuita</p>
+      <h1>Calculadora do Vermelho ao Zero</h1>
+      <p class="lede">Descubra em quanto tempo você sai das dívidas — e quanto está pagando só de juros.</p>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="form-title">
+        <h2 class="card-title" id="form-title">Seus números</h2>
+
+        <form id="debt-form" novalidate>
+          <div class="field">
+            <label for="renda">Renda mensal líquida</label>
+            <div class="input-wrap">
+              <span class="affix">R$</span>
+              <input id="renda" name="renda" type="text" inputmode="decimal" autocomplete="off"
+                     placeholder="3.000,00" aria-describedby="renda-hint">
+            </div>
+            <p class="hint" id="renda-hint">O que cai na conta por mês, já descontados impostos e descontos.</p>
+          </div>
+
+          <div class="field">
+            <label for="pagamento">Quanto consegue pagar por mês</label>
+            <div class="input-wrap">
+              <span class="affix">R$</span>
+              <input id="pagamento" name="pagamento" type="text" inputmode="decimal" autocomplete="off"
+                     placeholder="900,00" aria-describedby="pagamento-hint">
+            </div>
+            <p class="hint" id="pagamento-hint">
+              Só para as dívidas, sem contar aluguel e contas fixas do mês.
+              <span class="hint-action">
+                <button type="button" class="link-btn" id="sugestao-30" hidden>Usar 30% da renda</button>
+                <span id="sugestao-txt">Sugestão comum: 30% da renda líquida.</span>
+              </span>
+            </p>
+          </div>
+
+          <fieldset class="debts">
+            <legend class="label">Suas dívidas</legend>
+            <p class="hint">Não sabe os juros do contrato? Deixe 12% ao mês — estimativa comum do cartão de crédito no Brasil. Em branco, usamos 12%.</p>
+            <div id="debt-list"></div>
+            <button type="button" class="btn btn-ghost add-btn" id="add-debt">+ Adicionar dívida</button>
+          </fieldset>
+
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary">Calcular minha saída</button>
+        </form>
+      </section>
+
+      <section id="result" class="result" hidden aria-live="polite">
+        <div class="card result-hero">
+          <p class="eyebrow">Resultado da simulação</p>
+          <div id="res-headline"></div>
+          <p class="result-duration" id="res-duration"></p>
+          <p class="result-date" id="res-date"></p>
+
+          <div class="stats">
+            <div class="stat">
+              <p class="stat-label" id="stat-total-label">Total que vai pagar</p>
+              <p class="stat-value" id="res-total">—</p>
+            </div>
+            <div class="stat">
+              <p class="stat-label" id="stat-interest-label">Só de juros</p>
+              <p class="stat-value" id="res-interest">—</p>
+            </div>
+          </div>
+          <p class="stat-note" id="res-note"></p>
+          <p class="diagnosis" id="res-diagnosis"></p>
+        </div>
+
+        <div class="alerts" id="res-alerts"></div>
+
+        <div class="card chart-card">
+          <h2 class="card-title">Saldo devedor mês a mês</h2>
+          <p class="hint">Estratégia bola de neve: o valor dos juros de todas as dívidas é coberto e o excedente vai para a de menor saldo, rolando para a próxima quando ela zera. Juros compostos ao mês.</p>
+          <div class="chart-wrap" id="chart"></div>
+          <p class="chart-summary" id="chart-summary"></p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">E se você negociar os juros?</h2>
+          <p class="hint">Aplique uma redução a todas as dívidas e veja o efeito no prazo e no total de juros.</p>
+
+          <div class="segmented" role="group" aria-label="Redução dos juros ao mês" id="neg-group">
+            <button type="button" class="seg" data-discount="0" aria-pressed="true">Atual</button>
+            <button type="button" class="seg" data-discount="0.5" aria-pressed="false">50%</button>
+            <button type="button" class="seg" data-discount="0.7" aria-pressed="false">70%</button>
+            <button type="button" class="seg" data-discount="0.9" aria-pressed="false">90%</button>
+          </div>
+
+          <div class="neg-result" aria-live="polite">
+            <div class="neg-item">
+              <span class="neg-label">Novo prazo</span>
+              <strong class="neg-value" id="neg-months">—</strong>
+            </div>
+            <div class="neg-item">
+              <span class="neg-label">Juros economizados</span>
+              <strong class="neg-value" id="neg-saving">—</strong>
+            </div>
+          </div>
+          <p class="hint" id="neg-note"></p>
+        </div>
+
+        <div class="cta-card">
+          <p class="eyebrow">Guia prático</p>
+          <h2 class="cta-title">Saiu o diagnóstico. Falta o passo a passo.</h2>
+          <p class="cta-lede">O guia de 90 dias organiza o que fazer semana a semana: orçamento, negociação com credores e a ordem de pagamento das dívidas.</p>
+
+          <!-- KIWIFY: troque o href="#" abaixo pelo link de checkout do seu produto na Kiwify. -->
+          <a class="cta-button" id="cta-checkout" href="#">Quero o guia completo de 90 dias — R$ 27</a>
+
+          <p class="cta-note">Reembolso de 7 dias. Pagamento pela Kiwify.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>As estimativas são educativas e dependem dos juros reais de cada contrato. Esta ferramenta não substitui orientação financeira profissional.</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <div class="page">
+      <p class="alert alert--warn">Esta calculadora precisa de JavaScript ativado no navegador para simular as dívidas.</p>
+    </div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
